@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>white-room-A06｜波紋呼吸（細線＋光暈＋中央文字）</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Noto+Serif+TC:wght@400;600;800&display=swap" rel="stylesheet">
+
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    html,body{width:100%;height:100%;}
+    body{
+      overflow:hidden;
+      font-family:'Noto Serif TC',serif;
+      background: radial-gradient(circle at 50% 45%, #fbfaf7 0%, #f4f1ea 55%, #ece7dd 100%);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* 心輪高度：中心往下 10% */
+    .stage{
+      position:fixed; inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      transform: translateY(10vh);
+    }
+
+    .aura{
+      position:relative;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      transform: translateZ(0);
+    }
+
+    /* 內光暈（乾淨） */
+    .aura::before{
+      content:"";
+      position:absolute;
+      inset:-160px;
+      border-radius:50%;
+      background: radial-gradient(circle,
+        rgba(212,175,55,0.20) 0%,
+        rgba(199,163,107,0.12) 28%,
+        rgba(199,163,107,0.06) 50%,
+        transparent 72%);
+      filter: blur(34px);
+      opacity: 0.85;
+      transform: scale(1);
+    }
+
+    /* 外光（很淡） */
+    .aura::after{
+      content:"";
+      position:absolute;
+      inset:-240px;
+      border-radius:50%;
+      background: radial-gradient(circle,
+        rgba(255,255,255,0.55) 0%,
+        rgba(212,175,55,0.08) 22%,
+        transparent 70%);
+      filter: blur(46px);
+      opacity: 0.55;
+      transform: scale(1);
+    }
+
+    /* 波紋細線 */
+    .rings{
+      position:absolute;
+      inset:-10px;
+      border-radius:50%;
+      pointer-events:none;
+    }
+    .ring{
+      position:absolute;
+      inset:0;
+      border-radius:50%;
+      border: 1px solid rgba(185, 150, 90, 0.18);
+      box-shadow: 0 0 18px rgba(212,175,55,0.04);
+      opacity: 0;
+      transform: scale(0.72);
+    }
+
+    /* 中央文字：跟著光暈放大縮小 */
+    .breath-text{
+      position:absolute;
+      inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:800;
+      letter-spacing: 10px;
+      font-size: 44px;
+      color: rgba(110, 90, 66, 0.70);
+      text-shadow: 0 1px 0 rgba(255,255,255,0.55);
+      user-select:none;
+      transform: scale(1);
+    }
+
+    /* 進度點：很淡 */
+    .progress{
+      position:fixed;
+      bottom:58px;
+      left:50%;
+      transform: translateX(-50%);
+      display:flex;
+      gap:14px;
+      pointer-events:none;
+      user-select:none;
+      opacity:0.55;
+    }
+    .dot{
+      width:10px;height:10px;border-radius:50%;
+      border:1.6px solid rgba(185,150,90,0.28);
+      background: transparent;
+      transition: all .35s ease;
+    }
+    .dot.active{
+      background: rgba(212,175,55,0.18);
+      border-color: rgba(212,175,55,0.45);
+      box-shadow: 0 0 12px rgba(199,163,107,0.18);
+      transform: scale(1.12);
+    }
+
+    /* ===== 呼吸：一輪 10 秒（吸4 / 吐6）===== */
+    .cycle .aura{ animation: auraScale 10s ease-in-out forwards; }
+    .cycle .aura::before{ animation: auraInner 10s ease-in-out forwards; }
+    .cycle .aura::after{ animation: auraOuter 10s ease-in-out forwards; }
+    .cycle .breath-text{ animation: textScale 10s ease-in-out forwards; }
+
+    @keyframes auraScale{
+      0%   { transform: scale(0.92); }
+      40%  { transform: scale(1.10); }
+      100% { transform: scale(0.94); }
+    }
+    @keyframes auraInner{
+      0%   { opacity:0.62; transform: scale(0.96); }
+      40%  { opacity:0.92; transform: scale(1.04); }
+      100% { opacity:0.70; transform: scale(0.98); }
+    }
+    @keyframes auraOuter{
+      0%   { opacity:0.38; transform: scale(0.98); }
+      40%  { opacity:0.55; transform: scale(1.03); }
+      100% { opacity:0.42; transform: scale(0.99); }
+    }
+    @keyframes textScale{
+      0%   { transform: scale(0.94); opacity:0.78; }
+      40%  { transform: scale(1.05); opacity:0.92; }
+      100% { transform: scale(0.96); opacity:0.82; }
+    }
+
+    /* 波紋：多圈微延遲，像呼吐層次 */
+    .cycle .ring.r1{ animation: ringBreath 10s ease-in-out forwards; }
+    .cycle .ring.r2{ animation: ringBreath 10s ease-in-out forwards; animation-delay: 0.45s; }
+    .cycle .ring.r3{ animation: ringBreath 10s ease-in-out forwards; animation-delay: 0.90s; }
+    .cycle .ring.r4{ animation: ringBreath 10s ease-in-out forwards; animation-delay: 1.35s; }
+
+    @keyframes ringBreath{
+      0%   { opacity:0.00; transform: scale(0.72); border-color: rgba(185,150,90,0.14); }
+      18%  { opacity:0.28; }
+      40%  { opacity:0.24; transform: scale(1.02); border-color: rgba(185,150,90,0.22); }
+      100% { opacity:0.00; transform: scale(1.22); border-color: rgba(185,150,90,0.10); }
+    }
+
+    @media (max-width: 520px){
+      .aura{ width: 250px; height: 250px; }
+      .aura::before{ inset:-150px; filter: blur(30px); }
+      .aura::after{ inset:-220px; filter: blur(40px); }
+      .breath-text{ font-size: 34px; letter-spacing: 8px; }
+      .progress{ bottom:54px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="stage">
+    <div class="aura" id="aura">
+      <div class="rings">
+        <div class="ring r1"></div>
+        <div class="ring r2"></div>
+        <div class="ring r3"></div>
+        <div class="ring r4"></div>
+      </div>
+      <div class="breath-text" id="breathText">吸</div>
+    </div>
+  </div>
+
+  <div class="progress" aria-hidden="true">
+    <div class="dot" id="dot0"></div>
+    <div class="dot" id="dot1"></div>
+    <div class="dot" id="dot2"></div>
+  </div>
+
+  <script>
+    const aura = document.getElementById('aura');
+    const text = document.getElementById('breathText');
+    const dots = [document.getElementById('dot0'), document.getElementById('dot1'), document.getElementById('dot2')];
+
+    let round = 0;
+    let t1 = null, t2 = null, t3 = null;
+
+    function clearTimers(){
+      if(t1) clearTimeout(t1);
+      if(t2) clearTimeout(t2);
+      if(t3) clearTimeout(t3);
+      t1=t2=t3=null;
+    }
+
+    function restartCycle(){
+      aura.classList.remove('cycle');
+      void aura.offsetWidth;
+      aura.classList.add('cycle');
+    }
+
+    function runOne(){
+      if(round < dots.length) dots[round].classList.add('active');
+
+      text.textContent = '吸';
+      restartCycle();
+
+      t1 = setTimeout(()=>{ text.textContent = '吐'; }, 4000);
+
+      t2 = setTimeout(()=>{
+        round++;
+        if(round >= 3){
+          text.textContent = '吐';
+          return;
+        }
+        runOne();
+      }, 10000);
+    }
+
+    clearTimers();
+    round = 0;
+    dots.forEach(d=>d.classList.remove('active'));
+    t3 = setTimeout(runOne, 280);
+  </script>
+</body>
+</html>
